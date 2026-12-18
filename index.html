@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رادار انتحال النطاقات والعلامات | Domain Impersonation Radar — المبرمج مرتضى</title>
+<meta name="description" content="Generate lookalike domains of your brand and check them live in DNS: which resolve, which accept mail, and how risky each is. By Programmer Mortada / المبرمج مرتضى">
+<style>
+:root{--bg:#070b18;--bg2:#0d1430;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--line:rgba(148,184,255,.18);--txt:#eef3ff;--mut:#9fb0d8;--acc:#22d3ee;--acc2:#a78bfa;--acc3:#34d399;--warn:#fbbf24;--bad:#fb7185;--r:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1100px 600px at 85% -10%,#1e2a6b 0,transparent 55%),radial-gradient(900px 500px at 0% 110%,#073b4d 0,transparent 55%),linear-gradient(160deg,var(--bg),var(--bg2));color:var(--txt);min-height:100vh}
+.wrap{max-width:1240px;margin:auto;padding:18px 16px 90px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:20px 22px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,rgba(34,211,238,.14),rgba(167,139,250,.12) 55%,rgba(52,211,153,.10));backdrop-filter:blur(14px);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+h1{margin:0;font-size:clamp(24px,4vw,40px);line-height:1.25;background:linear-gradient(90deg,#fff,#7dd3fc,#c4b5fd,#6ee7b7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin-top:6px;max-width:780px;line-height:1.7}
+.credit{font-weight:800;color:#fff;background:rgba(255,255,255,.1);border:1px solid var(--line);padding:8px 14px;border-radius:999px}
+.btn{cursor:pointer;font:inherit;min-height:44px;border:1px solid var(--line);background:var(--card2);color:var(--txt);padding:10px 16px;border-radius:12px;font-weight:700;transition:transform .18s,background .18s,box-shadow .18s}
+.btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.16);box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.btn.primary{background:linear-gradient(135deg,#0e7490,#6d28d9);border:none;color:#fff}
+.btn.danger{color:#fecdd3}.btn.small{padding:8px 12px;font-size:13px;min-height:44px}.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 16px 40px rgba(0,0,0,.25);animation:rise .55s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.grid{display:grid;gap:14px}.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:14px}
+.kpi{position:relative;overflow:hidden}.kpi::after{content:"";position:absolute;inset:auto -30% -70% -30%;height:80%;background:radial-gradient(closest-side,rgba(34,211,238,.35),transparent);opacity:.55;pointer-events:none}
+.kpi .lab{color:var(--mut);font-size:13px;display:flex;gap:8px;align-items:center}.kpi .val{font-size:clamp(22px,3vw,32px);font-weight:900;margin-top:6px;font-variant-numeric:tabular-nums}.kpi .hint{color:var(--mut);font-size:12px;margin-top:4px;line-height:1.5}
+.ico{width:26px;height:26px;flex:0 0 26px;display:inline-grid;place-items:center;border-radius:9px;background:linear-gradient(135deg,rgba(34,211,238,.3),rgba(167,139,250,.3))}
+.ico svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s}
+.card:hover .ico svg,.btn:hover .ico svg{transform:rotate(-8deg) scale(1.18)}
+.pulse svg{animation:pulse 2.2s ease-in-out infinite}@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+h2{margin:0 0 6px;font-size:21px;display:flex;align-items:center;gap:10px}h3{margin:14px 0 8px}
+.mut{color:var(--mut);line-height:1.7}.small{font-size:13px}
+.dash{grid-template-columns:1.15fr .85fr;margin-top:14px}@media(max-width:860px){.dash{grid-template-columns:1fr}}
+.radarwrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.radar{position:relative;width:190px;height:190px;flex:0 0 190px;border-radius:50%;border:1px solid rgba(52,211,153,.45);background:radial-gradient(circle,rgba(52,211,153,.07) 0 32%,transparent 33%),radial-gradient(circle,transparent 0 64%,rgba(52,211,153,.12) 65%,transparent 66%),radial-gradient(circle,transparent 0 96%,rgba(52,211,153,.18) 97%,transparent 98%),linear-gradient(rgba(52,211,153,.14) 1px,transparent 1px) 50% 0/100% 50% no-repeat,linear-gradient(90deg,rgba(52,211,153,.14) 1px,transparent 1px) 0 50%/50% 100% no-repeat;overflow:hidden}
+.radar .sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(52,211,153,.5),rgba(52,211,153,.08) 70deg,transparent 90deg);animation:sweep 4.5s linear infinite;transform-origin:50% 50%}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.radar .blip{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--bad);box-shadow:0 0 12px var(--bad);animation:blip 2s ease-in-out infinite}
+.radar .blip.amber{background:var(--warn);box-shadow:0 0 12px var(--warn)}
+@keyframes blip{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
+.radar .core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font-weight:900;font-size:30px;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.radar .core small{display:block;font-size:11px;color:var(--mut);font-weight:700}
+.legend div{display:flex;gap:8px;align-items:center;margin:7px 0;color:var(--mut)}.dot{width:12px;height:12px;border-radius:4px;flex:0 0 12px}
+.bars{display:grid;gap:10px;margin-top:10px}.bar-row{display:grid;grid-template-columns:minmax(90px,170px) 1fr minmax(90px,auto);gap:10px;align-items:center;font-size:13px}
+.bar{height:16px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--acc),var(--acc2),var(--acc3));transition:width .8s cubic-bezier(.22,1,.36,1)}
+.progress{height:18px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-top:12px}.progress i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#0891b2,#7c3aed,#34d399);transition:width .35s ease}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 12px}.tab{cursor:pointer;font:inherit;min-height:44px;padding:11px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-weight:800;transition:.2s}.tab.active{background:linear-gradient(135deg,#0e7490,#6d28d9);color:#fff;transform:translateY(-2px)}
+.panel{display:none}.panel.active{display:block;animation:rise .45s ease both}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:6px;font-weight:700}
+input,select,textarea{width:100%;background:rgba(3,7,20,.55);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 12px;font:inherit;outline:none;transition:border .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(34,211,238,.22)}
+.mono{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.checks{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.checks label{display:flex;gap:7px;align-items:center;margin:0;padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer;color:var(--txt);font-size:13px;transition:.2s}
+.checks label:hover{transform:translateY(-1px)}.checks input{width:auto;accent-color:#22d3ee}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}th,td{padding:10px 8px;border-bottom:1px solid rgba(148,184,255,.12);text-align:start;vertical-align:top}th{color:var(--mut);font-size:12px}
+.tblwrap{overflow-x:auto}.pill{display:inline-block;padding:3px 9px;border-radius:999px;background:rgba(34,211,238,.16);border:1px solid rgba(34,211,238,.35);font-size:12px;font-weight:800;white-space:nowrap}
+.pill.ok{background:rgba(52,211,153,.15);border-color:rgba(52,211,153,.4)}.pill.warn{background:rgba(251,191,36,.14);border-color:rgba(251,191,36,.45)}.pill.bad{background:rgba(251,113,133,.15);border-color:rgba(251,113,133,.45)}.pill.grey{background:rgba(148,184,255,.1);border-color:rgba(148,184,255,.3);color:var(--mut)}
+.alert{padding:12px 14px;border-radius:14px;margin-top:12px;line-height:1.7;border:1px solid}.alert.ok{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.4)}.alert.warn{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.45)}.alert.bad{background:rgba(251,113,133,.1);border-color:rgba(251,113,133,.45)}
+.rowbtns{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.log{max-height:190px;overflow:auto;display:grid;gap:7px;margin-top:10px}.log div{background:rgba(255,255,255,.045);border:1px solid rgba(148,184,255,.1);padding:8px 11px;border-radius:11px;font-size:13px;color:var(--mut)}
+.riskbar{width:84px;height:10px;background:rgba(255,255,255,.09);border-radius:99px;overflow:hidden;display:inline-block;vertical-align:middle}.riskbar i{display:block;height:100%;border-radius:99px;transition:width .7s cubic-bezier(.22,1,.36,1)}
+.star{cursor:pointer;background:none;border:none;font-size:20px;color:var(--mut);padding:4px;min-width:44px;min-height:44px;transition:transform .2s}.star:hover{transform:scale(1.3) rotate(12deg)}.star.on{color:var(--warn)}
+footer{text-align:center;color:var(--mut);margin-top:26px;line-height:1.8}
+#sabBtn{position:fixed;inset-inline-end:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:66px;height:66px;border-radius:50%;border:3px solid rgba(255,255,255,.75);background:radial-gradient(circle at 32% 28%,#fda4af,#ef4444 45%,#991b1b);cursor:pointer;z-index:60;box-shadow:0 16px 38px rgba(239,68,68,.45);transition:transform .2s}
+#sabBtn:hover{transform:scale(1.08)}#sabBtn:active{transform:scale(.94)}
+.eye{position:absolute;top:21px;width:15px;height:19px;background:#fff;border-radius:50%;overflow:hidden}.eye.l{left:15px}.eye.r{right:15px}
+.pupil{position:absolute;left:4px;top:6px;width:7px;height:7px;background:#111827;border-radius:50%;transition:transform .08s linear}
+#sabPanel{visibility:hidden;position:fixed;inset-inline-end:18px;bottom:96px;width:min(390px,calc(100vw - 28px));max-height:min(620px,calc(100dvh - 120px));display:flex;flex-direction:column;background:rgba(10,15,35,.96);border:1px solid var(--line);border-radius:22px;z-index:61;box-shadow:0 30px 80px rgba(0,0,0,.55);opacity:0;pointer-events:none;transform:translateY(16px) scale(.97);transition:.28s cubic-bezier(.22,1,.36,1)}
+#sabPanel.open{visibility:visible;opacity:1;pointer-events:auto;transform:none}
+#sabHead{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+#sabMsgs{padding:14px;overflow:auto;display:grid;gap:9px}.msg{overflow-wrap:anywhere;padding:10px 12px;border-radius:15px;line-height:1.65;font-size:14px;white-space:pre-wrap}.msg.bot{background:rgba(255,255,255,.07)}.msg.me{background:linear-gradient(135deg,#0e7490,#6d28d9);color:#fff;justify-self:end}
+.chips{display:flex;gap:7px;flex-wrap:wrap;padding:0 14px 10px}.chip{cursor:pointer;font:inherit;font-size:12px;min-height:44px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--txt)}
+#sabForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}#sabForm input{flex:1}
+.typing i{display:inline-block;width:7px;height:7px;margin-inline-end:3px;border-radius:50%;background:var(--acc);animation:blink 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}@keyframes blink{50%{opacity:.25;transform:translateY(-3px)}}
+.kpis .card{animation:none}
+button:focus-visible,.tab:focus-visible,.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.dom{overflow-wrap:anywhere;min-width:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.checks label:has(input:checked){background:rgba(34,211,238,.18);border-color:rgba(34,211,238,.55)}
+.btn:active,.tab:active,.chip:active{transform:scale(.97)}
+@media(max-width:560px){.radarwrap{justify-content:center}.bar-row{grid-template-columns:minmax(70px,110px) 1fr minmax(52px,auto)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1 data-i18n="title"></h1>
+    <div class="sub" data-i18n="subtitle"></div>
+    <div class="rowbtns"><span class="credit" data-i18n="credit"></span><span class="pill" data-i18n="field"></span></div>
+  </div>
+  <button class="btn primary" id="langBtn" type="button">English</button>
+</header>
+
+<section class="grid kpis" id="kpis" aria-label="Dashboard"></section>
+
+<section class="grid dash">
+  <div class="card">
+    <h2><span class="ico pulse"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12L19 5"/></svg></span><span data-i18n="dashTitle"></span></h2>
+    <div class="mut small" data-i18n="dashSub"></div>
+    <div class="radarwrap" style="margin-top:14px">
+      <div class="radar" id="radar" aria-hidden="true"><div class="sweep"></div><div class="core"><span id="exposureVal">—</span><small data-i18n="exposureLab"></small></div></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="bars" id="techBars"></div>
+  </div>
+  <div class="card">
+    <h2><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span data-i18n="topTitle"></span></h2>
+    <div id="topList" class="mut"></div>
+    <h3 data-i18n="logTitle"></h3><div class="log" id="eventLog"></div>
+  </div>
+</section>
+
+<nav class="tabs" id="tabs" role="tablist">
+  <button class="tab active" role="tab" id="tabbtn-scan" aria-controls="panel-scan" aria-selected="true" data-tab="scan" data-i18n="tabScan"></button>
+  <button class="tab" role="tab" id="tabbtn-watch" aria-controls="panel-watch" aria-selected="false" tabindex="-1" data-tab="watch" data-i18n="tabWatch"></button>
+  <button class="tab" role="tab" id="tabbtn-guide" aria-controls="panel-guide" aria-selected="false" tabindex="-1" data-tab="guide" data-i18n="tabGuide"></button>
+</nav>
+
+<section class="panel active" id="panel-scan" role="tabpanel" aria-labelledby="tabbtn-scan">
+  <div class="card">
+    <h2><span class="ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v3l2 2"/></svg></span><span data-i18n="scanTitle"></span></h2>
+    <p class="mut" data-i18n="scanSub"></p>
+    <div class="form">
+      <div><label for="domainInput" data-i18n="domainLab"></label><input id="domainInput" class="mono" value="example.com" spellcheck="false" autocomplete="off"></div>
+      <div><label for="limitSel" data-i18n="limitLab"></label><select id="limitSel"><option value="60">60</option><option value="120" selected>120</option><option value="200">200</option><option value="320">320</option></select></div>
+      <div><label for="resolverSel" data-i18n="resolverLab"></label><select id="resolverSel"><option value="cloudflare">Cloudflare 1.1.1.1</option><option value="google">Google 8.8.8.8</option></select></div>
+    </div>
+    <fieldset style="border:none;margin:14px 0 0;padding:0"><legend style="font-size:13px;color:var(--mut);font-weight:700;margin-bottom:6px" data-i18n="techLab"></legend><div class="checks" id="techChecks" style="margin-top:0"></div></fieldset>
+    <div class="rowbtns">
+      <button class="btn primary" id="scanBtn" data-i18n="scanBtn"></button>
+      <button class="btn danger" id="cancelBtn" data-i18n="cancelBtn" disabled></button>
+      <button class="btn" id="genBtn" data-i18n="genBtn"></button>
+    </div>
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Scan progress"><i id="progBar"></i></div>
+    <div id="scanStatus" class="mut small" style="margin-top:8px"></div>
+    <div id="baselineBox"></div>
+    <div id="scanAlerts" aria-live="polite"></div>
+
+    <h3 data-i18n="resultsTitle"></h3>
+    <div class="form">
+      <div><label for="filterStatus" data-i18n="filterStatus"></label><select id="filterStatus"><option value="all"></option><option value="resolving"></option><option value="mail"></option><option value="exists"></option><option value="nxdomain"></option><option value="error"></option><option value="pending"></option></select></div>
+      <div><label for="filterTech" data-i18n="filterTech"></label><select id="filterTech"><option value="all"></option></select></div>
+      <div><label for="filterText" data-i18n="filterText"></label><input id="filterText" class="mono" spellcheck="false"></div>
+      <div><label for="sortSel" data-i18n="sortLab"></label><select id="sortSel"><option value="risk"></option><option value="sim"></option><option value="name"></option></select></div>
+    </div>
+    <div class="tblwrap"><table><thead><tr>
+      <th scope="col"><span class="sr">★</span></th><th scope="col" data-i18n="thDomain"></th><th scope="col" data-i18n="thTech"></th><th scope="col" data-i18n="thSim"></th><th scope="col" data-i18n="thStatus"></th><th scope="col" data-i18n="thRecords"></th><th scope="col" data-i18n="thRisk"></th>
+    </tr></thead><tbody id="resultBody"></tbody></table></div>
+    <div id="resultCount" class="mut small"></div>
+    <div class="rowbtns">
+      <button class="btn primary" id="exportCsv" data-i18n="exportCsv"></button>
+      <button class="btn" id="exportJson" data-i18n="exportJson"></button>
+      <button class="btn" id="copyReport" data-i18n="copyReport"></button>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="panel-watch" role="tabpanel" aria-labelledby="tabbtn-watch">
+  <div class="card">
+    <h2><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/></svg></span><span data-i18n="watchTitle"></span></h2>
+    <p class="mut" data-i18n="watchSub"></p>
+    <div id="watchList"></div>
+    <div class="rowbtns"><button class="btn" id="exportWatch" data-i18n="exportWatch"></button><button class="btn danger" id="clearWatch" data-i18n="clearWatch"></button></div>
+    <h3 data-i18n="historyTitle"></h3>
+    <div id="historyList" class="mut"></div>
+  </div>
+</section>
+
+<section class="panel" id="panel-guide" role="tabpanel" aria-labelledby="tabbtn-guide">
+  <div class="card"><h2><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><span data-i18n="guideTitle"></span></h2><div id="guideBody" class="mut"></div></div>
+</section>
+
+<footer><span data-i18n="credit"></span><br><span data-i18n="privacy"></span></footer>
+</div>
+
+<button id="sabBtn" aria-label="Sabouna AI" aria-expanded="false" aria-controls="sabPanel"><span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span></button>
+<div id="sabPanel" role="dialog" aria-label="Sabouna AI">
+  <div id="sabHead"><strong id="sabTitle">🔴 صابونة AI</strong><button class="btn small" id="sabClose" aria-label="Close">✕</button></div>
+  <div id="sabMsgs" role="log" aria-live="polite"></div><div class="chips" id="sabChips"></div>
+  <form id="sabForm"><input id="sabInput" autocomplete="off" aria-label="Sabouna AI"><button class="btn primary" type="submit" aria-label="Send">➤</button></form>
+</div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let lang=["ar","en"].includes(localStorage.getItem("impersonation-lang"))?localStorage.getItem("impersonation-lang"):"ar";
+const T={
+ar:{title:"رادار انتحال النطاقات والعلامات",subtitle:"اكتشف النطاقات الشبيهة بعلامتك قبل أن تُستخدم ضدك: توليد حقيقي لأخطاء الكتابة والحروف المتشابهة وكلمات login/secure وتبديل الامتداد، ثم فحص حي في DNS لمعرفة أيّها مسجّل ويعمل ويستقبل بريداً — مع درجة خطورة شفافة لكل نطاق.",credit:"المبرمج مرتضى / Programmer Mortada",field:"أمن سيبراني دفاعي · حماية علامات",dashTitle:"رادار التعرّض الحي",dashSub:"النقاط الحمراء = شبيهات نشطة بموقع أو بريد (حتى 12 نقطة، الأعلى أولوية)، والصفراء = موجودة في DNS بلا موقع (حتى 6). الرقم في الوسط درجة تعرّض علامتك من فحصك الحالي، وتظهر «—» حتى يكتمل الفحص بلا أخطاء كثيرة.",exposureLab:"درجة التعرّض /100",topTitle:"أخطر 6 نطاقات شبيهة نشطة الآن",logTitle:"سجل أحداث حقيقي",tabScan:"الفحص",tabWatch:"قائمة المراقبة",tabGuide:"الدليل",
+scanTitle:"فحص نطاقات شبيهة بعلامتك",scanSub:"أدخل نطاق علامتك الحقيقي (مثال: شركتك أو موقعك). سيُولَّد مرشّحون شبيهون بتقنيات الانتحال المعروفة، ويُفحص كل واحد حياً عبر DNS-over-HTTPS. لا يُفتح أي موقع شبيه ولا يُتصل به — استعلامات DNS فقط. (القيمة الحالية مثال قابل للتعديل)",domainLab:"نطاق علامتك",limitLab:"أقصى عدد يُفحص (الأعلى أولوية)",resolverLab:"محلّل DNS",techLab:"تقنيات التوليد",scanBtn:"🛰️ توليد + فحص حي",cancelBtn:"إيقاف الفحص",genBtn:"توليد فقط (بدون فحص)",
+resultsTitle:"النتائج",filterStatus:"تصفية بالحالة",filterTech:"تصفية بالتقنية",filterText:"بحث نصي",sortLab:"الترتيب",thDomain:"النطاق الشبيه",thTech:"التقنية",thSim:"تشابه الاسم",thStatus:"الحالة الحية",thRecords:"السجلات",thRisk:"الخطورة",exportCsv:"تصدير CSV",exportJson:"تصدير JSON",copyReport:"نسخ تقرير",
+watchTitle:"قائمة مراقبة النطاقات الشبيهة",watchSub:"علّم أي نطاق شبيه بنجمة ★ في النتائج ليُحفظ هنا على جهازك، وأعد فحصه دورياً. تُحفظ أيضاً ملخصات فحوصاتك السابقة لتقارن ما تغيّر.",exportWatch:"تصدير القائمة CSV",clearWatch:"مسح القائمة",historyTitle:"فحوصات سابقة على هذا الجهاز",
+guideTitle:"طريقة الاستخدام خطوة بخطوة",privacy:"فحص DNS يرسل أسماء النطاقات المرشّحة ونطاق علامتك الأصلي فقط إلى محلّل DNS الذي اخترته (Cloudflare أو Google)، واستعلامات DNS تصل بطبيعتها إلى خوادم DNS للنطاقات الشبيهة — لكن لا يُفتح أي موقع شبيه ولا يُتصل بخادم ويب له أبداً. قائمة المراقبة والفحوصات تبقى على جهازك، وأسئلة صابونة عن بياناتك تُجاب محلياً ولا تُرسل؛ الأسئلة العامة فقط تُرسل لخدمة صابونة.",
+kVariants:"مرشّحون شبيهون",kVariantsHint:"مُولَّدون من نطاقك بالتقنيات المختارة",kChecked:"اكتمل فحصهم بنجاح",kCheckedHint:"عبر DNS-over-HTTPS، بلا أخطاء استعلام",kResolving:"نشطون (موقع أو بريد)",kResolvingHint:"لديهم عنوان موقع A/AAAA أو بريد MX حي",kMail:"يستقبلون بريداً",kMailHint:"لديهم MX — خطر انتحال بريدي",kHigh:"خطورة عالية",kHighHint:"درجة خطورة 70 فأكثر",kExposure:"درجة التعرّض",kExposureHint:"من الشبيهات النشطة وخطورتها، بعد اكتمال الفحص",kWatch:"بقائمة المراقبة",kWatchHint:"محفوظة على جهازك",kNew:"جديدة منذ آخر فحص",kNewHint:"صارت تعمل ولم تكن تعمل قبلاً",
+stPending:"بانتظار الفحص",stResolving:"يعمل بموقع (A/AAAA)",stMail:"يستقبل بريداً MX",stExists:"موجود في DNS بلا موقع",stNx:"لا وجود في DNS",stError:"فشل الاستعلام",stAll:"كل الحالات",
+sortRisk:"الأعلى خطورة",sortSim:"الأعلى تشابهاً",sortName:"الاسم أبجدياً",
+tech:{omission:"حذف حرف",duplication:"تكرار حرف",transposition:"تبديل حرفين",keyboard:"حرف مجاور بالكيبورد",vowel:"تبديل حرف علّة",homoglyph:"حرف متشابه بصرياً",hyphen:"شرطة",keyword:"كلمة خداع (login…)",tld:"تبديل الامتداد",plural:"جمع/مفرد",bitsquat:"قلب بِت واحد"},
+legResolving:"يعمل بموقع فقط",legMail:"يستقبل بريداً (MX)",legExists:"موجود في DNS بلا موقع",legNx:"لا وجود في DNS",legPending:"لم يُفحص بعد",legError:"فشل استعلام",
+noScan:"لم يُجرَ فحص بعد. أدخل نطاق علامتك واضغط «توليد + فحص حي».",noTop:"لا شبيهات نشطة (بموقع أو بريد) حتى الآن في هذا الفحص.",noWatch:"قائمة المراقبة فارغة — علّم نطاقاً بنجمة من النتائج.",noHistory:"لا فحوصات سابقة محفوظة بعد.",noResults:"لا نتائج مطابقة للتصفية الحالية.",
+genDone:n=>`وُلّد ${n} مرشّحاً شبيهاً (مرتّبين بالأولوية). اضغط «توليد + فحص حي» لفحصهم في DNS.`,scanning:(d,t)=>`جارٍ الفحص الحي… ${d} من ${t}`,scanDone:(r,m)=>`اكتمل الفحص: ${r} شبيهاً نشطاً (بموقع أو بريد)، منها ${m} يستقبل بريداً.`,scanCancelled:"أُوقف الفحص — النتائج المعروضة هي ما اكتمل فحصه فعلاً.",badDomain:"أدخل نطاقاً صحيحاً مثل example.com. النطاقات الفرعية تُختصر تلقائياً للنطاق الأساسي، والنطاقات العربية/الدولية تُحوَّل لصيغة Punycode.",noTech:"اختر تقنية توليد واحدة على الأقل.",fetchFail:"تعذّر الوصول لمحلّل DNS — تحقق من اتصالك أو بدّل المحلّل ثم أعد الفحص. لم تُختلق أي نتيجة.",
+baseline:(d,a,mx)=>`نطاقك الأصلي ${d}: سجلات A: ${a||"لا يوجد"} · MX: ${mx||"لا يوجد"}.`,baselineFail:d=>`تعذّر فحص نطاقك الأصلي ${d} الآن (فشل DNS) — فحص الشبيهات مستمر.`,
+newSince:n=>`تنبيه: ${n} نطاقاً شبيهاً صار يعمل منذ فحصك السابق لنفس العلامة ولم يكن يعمل قبلاً.`,
+riskWhy:"الخطورة (0-100) = 45% من تشابه الاسم + 28 إن كان نشطاً بموقع/بريد أو 12 إن وُجد في DNS بلا موقع + 14 لاستقبال البريد MX + 8 لكلمة خداع + 6 لحرف متشابه بصرياً + 6 لتبديل الامتداد + 5 لامتداد رخيص شائع بالتصيّد، وبسقف 35 لما لا وجود له في DNS و60 لما لم يُفحص بعد أو فشل استعلامه (خطورة محتملة غير موثّقة). درجة التعرّض تجمع خطورات أخطر 15 شبيهاً نشطاً بصيغة لا تنخفض أبداً عند إضافة شبيه نشط جديد. وجود DNS لا يثبت أن النطاق خبيث — قد يكون تسجيلاً دفاعياً أو عملاً مشابه الاسم؛ تحقق قبل أي إجراء، ولا تفتح الموقع الشبيه ولا تدخل بياناتك فيه.",
+shown:(a,b)=>`عرض ${a} من ${b} نتيجة.`,copied:"نُسخ التقرير.",copyFail:"تعذّر النسخ التلقائي — صدّر CSV بدلاً من ذلك.",watchAdded:d=>`أُضيف ${d} لقائمة المراقبة.`,watchRemoved:d=>`أُزيل ${d} من قائمة المراقبة.`,
+histLine:(d,when,r,m)=>`${d} — ${when}: ${r} يعمل، ${m} ببريد`,remove:"حذف",lastScan:"آخر فحص",neverChecked:"لم يُفحص",
+techAll:"كل التقنيات",partialNote:n=>`تنبيه: ${n} استعلاماً جزئياً فشل (مثل MX) — حالته معروضة بما عُرف فقط ومُعلَّمة بـ«؟» في السجلات، فلا تُقرأ كغياب مؤكد.`,firstSeen:n=>`${n} شبيهاً نشطاً يظهر لأول مرة ضمن نطاق هذا الفحص (لم يُفحص في فحصك السابق) — هذا لا يعني أنه جديد.`,noCandidates:"لا مرشّحين بهذه التقنيات لهذا النطاق — فعّل تقنيات أخرى.",noExport:"لا نتائج لتصديرها بعد — أجرِ فحصاً أولاً.",normalized:(a,b)=>`أدخلت ${a} — سيُفحص النطاق الأساسي ${b} وشبيهاته.`,baselineNx:d=>`تحذير: نطاقك الأصلي ${d} لا وجود له في DNS (NXDOMAIN) — تأكد من كتابته قبل اعتماد النتائج.`,baselinePartial:d=>`تعذّر فحص جزء من سجلات نطاقك الأصلي ${d} الآن — فحص الشبيهات مستمر، ولا تُقرأ الأجزاء الفاشلة كغياب.`,nullMx:"MX صفري (لا يقبل بريداً رسمياً)",unknownRec:"تعذّر الفحص",reportGlobal:"ملخص شامل لكل الفحص (لا يعكس التصفية الحالية) — أخطر 10 نشطة:",clearConfirm:"مسح قائمة المراقبة كلها نهائياً؟",watchStar:"مراقبة",closeLab:"إغلاق",sendLab:"إرسال",dashLab:"لوحة التحكم",sabHello:"أهلاً! أنا صابونة AI 🔴 اسألني عن فحصك الحالي أو كيف تستخدم أي ميزة، أو أي سؤال عام.",sabPh:"اسأل صابونة…",sabThink:"صابونة تفكّر",sabFail:"تعذّر الوصول لخدمة صابونة العامة الآن. أسئلة المشروع وبياناتك ما زالت تُجاب محلياً هنا.",
+chips:["ما هذا المشروع؟","لخّص فحصي الحالي","ما أخطر نطاق شبيه؟","ماذا تعني درجة الخطورة؟","ماذا أفعل بنطاق شبيه يعمل؟"],
+guide:`<ol>
+<li><b>أدخل نطاق علامتك</b> الحقيقي (مثل موقع شركتك)؛ إن أدخلت نطاقاً فرعياً (shop.example.com) أو امتداداً مركّباً (example.co.uk) سيُختصر تلقائياً للنطاق الأساسي ويُعلمك، والنطاق العربي/الدولي يُحوَّل إلى Punycode. اختر أقصى عدد يُفحص (الأعلى أولوية، بتناوب كل التقنيات المختارة حتى لا تُقصى تقنية) ومحلّل DNS والتقنيات. زر English أعلى الصفحة يبدّل اللغة والاتجاه.</li>
+<li><b>اضغط «توليد + فحص حي»</b>: يُولَّد شبيهون بأخطاء كتابة وحروف متشابهة بصرياً (مثل rn بدل m) وكلمات خداع (login/secure/verify) وتبديل امتداد، ويُفحص كل واحد حياً في DNS (A وAAAA وMX، وNS عند الحاجة) مع شريط تقدّم وزر «إيقاف الفحص». يظهر أيضاً فحص نطاقك الأصلي كخط أساس. أو اضغط «توليد فقط» لرؤية المرشّحين وخطورتها المحتملة دون أي استعلام.</li>
+<li><b>اقرأ لوحة التحكم</b>: كم شبيهاً يعمل فعلياً، كم يستقبل بريداً (خطر انتحال بريدي على موظفيك وعملائك)، ودرجة تعرّض علامتك.</li>
+<li><b>رتّب بالأخطورة وصفِّ</b> بالحالة أو التقنية أو البحث النصي، وعلّم ما يقلقك بنجمة ★ لقائمة المراقبة. في تبويب قائمة المراقبة: احذف عنصراً، صدّر القائمة CSV (بعلامة كل نطاق الحقيقية)، امسحها كلها، وراجع فحوصاتك السابقة. تُحدَّث حالة المراقَب عند إعادة فحص علامته إن كان ضمن المرشّحين ونجح استعلامه.</li>
+<li><b>أعد الفحص دورياً</b> (أسبوعياً مثلاً): يُنبّهك المشروع بالشبيهات التي فُحصت سابقاً ولم تكن نشطة ثم صارت نشطة، ويفرّقها عمّا يظهر لأول مرة لأن نطاق الفحص اتسع (حد أكبر أو تقنيات أكثر) فلا يدّعي أنه جديد.</li>
+<li><b>صدّر CSV/JSON</b> — يصدّران النتائج المطابقة لتصفيتك الحالية فقط — أو «انسخ تقريراً» وهو ملخص شامل لأخطر 10 شبيهات نشطة لا يعكس التصفية، لفريقك أو لمسجّل النطاقات عند طلب إزالة انتحال موثّق.</li><li><b>صابونة AI</b>: اضغط الكرة الحمراء أسفل الشاشة؛ تجيب عن فحصك من بياناتك محلياً دون إرسالها، والأسئلة العامة عبر خدمة صابونة، دون أي مفتاح API منك.</li></ol>
+<p><b>حدود صادقة:</b> الفحص DNS فقط — لا تُفتح المواقع الشبيهة ولا يُتصل بخوادم الويب لها أبداً (قد تكون خبيثة)، لكن استعلامات DNS تصل بطبيعتها لخوادم DNS الخاصة بها، ولا يُستعلم WHOIS، فـ«لا وجود في DNS» تعني أن النطاق غير مسجّل أو مسجّل بلا DNS، ووجود سجل لا يثبت الخبث وحده، و«يستقبل بريداً» تعني وجود سجل MX حقيقي لا أن مضيف البريد يقبل فعلاً. الاستعلامات الجزئية الفاشلة تُعلَّم بـ«؟» ولا تُقرأ كغياب. لا تدخل كلمة مرورك أبداً في موقع شبيه «للتجربة».</p>`},
+en:{title:"Domain Impersonation Radar",subtitle:"Find lookalike domains of your brand before they are used against you: real generation of typos, visual homoglyphs, login/secure keyword tricks and TLD swaps, then a live DNS check of which are registered, resolving and mail-capable — with a transparent risk score for each.",credit:"المبرمج مرتضى / Programmer Mortada",field:"Defensive cybersecurity · Brand protection",dashTitle:"Live exposure radar",dashSub:"Red blips = active lookalikes with a site or mail (up to 12, highest priority), amber = present in DNS with no site (up to 6). The centre number is your brand exposure score from the current scan, shown as — until the scan completes without many errors.",exposureLab:"Exposure score /100",topTitle:"Riskiest 6 active lookalikes right now",logTitle:"Real event log",tabScan:"Scan",tabWatch:"Watchlist",tabGuide:"Guide",
+scanTitle:"Scan lookalikes of your brand",scanSub:"Enter your real brand domain (your company or site). Candidates are generated with known impersonation techniques and each is checked live over DNS-over-HTTPS. No lookalike site is ever opened or contacted — DNS queries only. (Current value is an editable example)",domainLab:"Your brand domain",limitLab:"Max checked (highest priority first)",resolverLab:"DNS resolver",techLab:"Generation techniques",scanBtn:"🛰️ Generate + live check",cancelBtn:"Stop scan",genBtn:"Generate only (no check)",
+resultsTitle:"Results",filterStatus:"Filter by status",filterTech:"Filter by technique",filterText:"Text search",sortLab:"Sort",thDomain:"Lookalike domain",thTech:"Technique",thSim:"Name similarity",thStatus:"Live status",thRecords:"Records",thRisk:"Risk",exportCsv:"Export CSV",exportJson:"Export JSON",copyReport:"Copy report",
+watchTitle:"Lookalike watchlist",watchSub:"Star ★ any lookalike in the results to save it here on your device and re-check it periodically. Past scan summaries are also kept so you can compare what changed.",exportWatch:"Export watchlist CSV",clearWatch:"Clear watchlist",historyTitle:"Past scans on this device",
+guideTitle:"Step-by-step usage",privacy:"The DNS check sends only candidate domain names and your original brand domain to the resolver you chose (Cloudflare or Google), and DNS queries by nature reach the lookalikes' DNS servers — but no lookalike site is ever opened and its web server is never contacted. Watchlist and scans stay on your device, and Sabouna questions about your data are answered locally and never sent; only general questions go to the Sabouna service.",
+kVariants:"Lookalike candidates",kVariantsHint:"Generated from your domain with chosen techniques",kChecked:"Checked successfully",kCheckedHint:"Over DNS-over-HTTPS, without query errors",kResolving:"Active (site or mail)",kResolvingHint:"Have a live site address A/AAAA or mail MX",kMail:"Accept mail",kMailHint:"Have MX — email impersonation risk",kHigh:"High risk",kHighHint:"Risk score 70 or more",kExposure:"Exposure score",kExposureHint:"From active lookalikes and their risk, after scan completes",kWatch:"On watchlist",kWatchHint:"Saved on your device",kNew:"New since last scan",kNewHint:"Started resolving since your previous scan",
+stPending:"Awaiting check",stResolving:"Site resolves (A/AAAA)",stMail:"Accepts mail (MX)",stExists:"In DNS, no site",stNx:"No DNS presence",stError:"Query failed",stAll:"All statuses",
+sortRisk:"Highest risk",sortSim:"Highest similarity",sortName:"Name A–Z",
+tech:{omission:"Letter omission",duplication:"Letter duplication",transposition:"Letter swap",keyboard:"Keyboard neighbour",vowel:"Vowel swap",homoglyph:"Visual homoglyph",hyphen:"Hyphenation",keyword:"Deception keyword (login…)",tld:"TLD swap",plural:"Plural/singular",bitsquat:"Single-bit flip"},
+legResolving:"Site only",legMail:"Accepts mail (MX)",legExists:"In DNS, no site",legNx:"No DNS presence",legPending:"Not checked yet",legError:"Query failed",
+noScan:"No scan yet. Enter your brand domain and press “Generate + live check”.",noTop:"No active lookalikes (site or mail) so far in this scan.",noWatch:"Watchlist is empty — star a domain from the results.",noHistory:"No saved past scans yet.",noResults:"No results match the current filters.",
+genDone:n=>`Generated ${n} lookalike candidates (priority-ordered). Press “Generate + live check” to check them in DNS.`,scanning:(d,t)=>`Live check running… ${d} of ${t}`,scanDone:(r,m)=>`Scan complete: ${r} active lookalikes (site or mail), ${m} of them accept mail.`,scanCancelled:"Scan stopped — shown results are only what was actually checked.",badDomain:"Enter a valid domain like example.com. Subdomains are reduced to the registrable domain automatically, and international/Arabic domains are converted to Punycode.",noTech:"Choose at least one generation technique.",fetchFail:"Could not reach the DNS resolver — check your connection or switch resolver and retry. No result was invented.",
+baseline:(d,a,mx)=>`Your original domain ${d}: A records: ${a||"none"} · MX: ${mx||"none"}.`,baselineFail:d=>`Could not check your original domain ${d} right now (DNS failure) — lookalike checking continues.`,
+newSince:n=>`Alert: ${n} lookalikes started resolving since your previous scan of this brand and were not resolving before.`,
+riskWhy:"Risk (0-100) = 45% of name similarity + 28 if active with site/mail or 12 if present in DNS with no site + 14 for accepting mail (MX) + 8 for a deception keyword + 6 for a visual homoglyph + 6 for a TLD swap + 5 for a cheap phishing-prone TLD, capped at 35 with no DNS presence and 60 when not yet checked or its query failed (potential, unverified risk). The exposure score combines the 15 riskiest active lookalikes with a formula that never drops when a new active lookalike appears. DNS presence does not prove a domain is malicious — it may be a defensive registration or a similarly named business; verify before acting, and never open a lookalike site or enter data into it.",
+shown:(a,b)=>`Showing ${a} of ${b} results.`,copied:"Report copied.",copyFail:"Automatic copy failed — export CSV instead.",watchAdded:d=>`Added ${d} to the watchlist.`,watchRemoved:d=>`Removed ${d} from the watchlist.`,
+histLine:(d,when,r,m)=>`${d} — ${when}: ${r} resolving, ${m} with mail`,remove:"Remove",lastScan:"Last scan",neverChecked:"never checked",
+techAll:"All techniques",partialNote:n=>`Note: ${n} partial queries failed (e.g. MX) — shown from what is known only and marked “?” in records, not as confirmed absence.`,firstSeen:n=>`${n} active lookalikes appear for the first time within this scan's scope (not checked in your previous scan) — that does not mean they are new.`,noCandidates:"No candidates with these techniques for this domain — enable other techniques.",noExport:"Nothing to export yet — run a scan first.",normalized:(a,b)=>`You entered ${a} — the registrable domain ${b} and its lookalikes will be checked.`,baselineNx:d=>`Warning: your original domain ${d} has no DNS presence (NXDOMAIN) — check its spelling before trusting results.`,baselinePartial:d=>`Part of your original domain ${d} could not be checked right now — lookalike checking continues, and failed parts are not read as absence.`,nullMx:"null MX (officially accepts no mail)",unknownRec:"check failed",reportGlobal:"Whole-scan summary (does not reflect current filters) — riskiest 10 active:",clearConfirm:"Clear the entire watchlist permanently?",watchStar:"Watch",closeLab:"Close",sendLab:"Send",dashLab:"Dashboard",sabHello:"Hi! I'm Sabouna AI 🔴 Ask me about your current scan, how any feature works, or any general question.",sabPh:"Ask Sabouna…",sabThink:"Sabouna is thinking",sabFail:"The general Sabouna service is unreachable right now. Project and data questions are still answered locally here.",
+chips:["What is this project?","Summarize my current scan","What is the riskiest lookalike?","What does the risk score mean?","What do I do about a resolving lookalike?"],
+guide:`<ol>
+<li><b>Enter your real brand domain</b> (e.g. your company site); a subdomain (shop.example.com) or compound suffix (example.co.uk) is reduced to the registrable domain with a notice, and international/Arabic domains convert to Punycode. Choose the max checked (highest priority, all chosen techniques interleaved so none is crowded out), DNS resolver and techniques. The العربية button at the top switches language and direction.</li>
+<li><b>Press “Generate + live check”</b>: lookalikes are generated from typos, visual homoglyphs (like rn for m), deception keywords (login/secure/verify) and TLD swaps, and each is checked live in DNS (A, AAAA and MX, plus NS when needed) with a progress bar and a “Stop scan” button. Your original domain is also shown as a baseline. Or press “Generate only” to see candidates and their potential risk with no queries.</li>
+<li><b>Read the dashboard</b>: how many lookalikes actually resolve, how many accept mail (email-impersonation risk to staff and customers), and your brand exposure score.</li>
+<li><b>Sort by risk and filter</b> by status, technique or text search, and star ★ what worries you into the watchlist. In the Watchlist tab: remove an item, export the list as CSV (with each domain's real brand), clear it, and review past scans. A watched domain refreshes on re-scanning its brand if it is among the candidates and its query succeeds.</li>
+<li><b>Re-scan periodically</b> (weekly, say): the project alerts you to lookalikes that were checked before, were not active, and now are — separately from ones appearing for the first time because the scan scope widened (higher limit or more techniques), which it does not claim are new.</li>
+<li><b>Export CSV/JSON</b> — they export only rows matching your current filters — or “Copy report”, a whole-scan summary of the riskiest 10 active lookalikes that ignores filters, for your team or a registrar takedown request.</li><li><b>Sabouna AI</b>: press the red ball at the bottom; it answers about your scan from your data locally without sending it, and general questions via the Sabouna service, with no API key from you.</li></ol>
+<p><b>Honest limits:</b> this is DNS-only — lookalike sites are never opened and their web servers never contacted (they may be malicious), though DNS queries by nature reach their DNS servers, and WHOIS is not queried, so “no DNS presence” means unregistered or registered without DNS, a record alone does not prove malice, and “accepts mail” means a real MX record exists, not that the mail host truly accepts. Failed partial queries are marked “?” and never read as absence. Never type your password into a lookalike site “to test it”.</p>`}};
+const t=k=>T[lang][k];
+/* ---------- pure logic (tested) ---------- */
+const PUBLIC_SUFFIXES=new Set(["co.uk","org.uk","ac.uk","gov.uk","me.uk","com.au","net.au","org.au","co.nz","com.br","com.mx","com.ar","co.jp","co.kr","com.cn","com.tw","com.hk","com.sg","com.my","co.in","com.pk","com.bd","com.np","com.sa","com.eg","com.iq","com.ae","com.qa","com.kw","com.jo","com.lb","com.tr","co.za","com.ng","com.ke","com.gh","com.ua","com.pl","com.co","com.pe","com.ve","com.ph","com.vn","com.th","co.id","co.il","com.es","com.pt","com.gr","com.ro","com.hu","co.th"]);
+function parseDomain(raw){
+  let s=String(raw||"").trim().toLowerCase().replace(/[\u3002\uff0e\uff61]/g,".");
+  s=s.replace(/^[a-z][a-z0-9+.-]*:\/\//,"").replace(/^\/\//,"");
+  s=s.split(/[/?#]/)[0].split("@").pop();
+  if(s.includes(":")){const p=s.split(":");if(p.length!==2||!/^\d{1,5}$/.test(p[1])||+p[1]>65535)return null;s=p[0];}
+  s=s.replace(/\.$/,"");
+  if(!s||s.length>253||/\s/.test(s))return null;
+  if(/[^\x00-\x7f]/.test(s)){try{s=new URL("https://"+s).hostname;}catch(e){return null;}}
+  const labels=s.split(".");
+  if(labels.length<2)return null;
+  for(const lab of labels){if(lab.length<1||lab.length>63||!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(lab))return null;}
+  const last=labels[labels.length-1];
+  if(!(/^[a-z]{2,24}$/.test(last)||/^xn--[a-z0-9-]{2,59}$/.test(last)))return null;
+  if(labels.every(l=>/^\d+$/.test(l)))return null;
+  if(PUBLIC_SUFFIXES.has(s))return null;
+  let suffixLen=1;
+  if(labels.length>=3&&PUBLIC_SUFFIXES.has(labels.slice(-2).join(".")))suffixLen=2;
+  if(labels.length<suffixLen+1)return null;
+  const name=labels[labels.length-suffixLen-1];
+  const tld=labels.slice(labels.length-suffixLen).join(".");
+  const domain=name+"."+tld;
+  return {domain,name,tld,input:s,stripped:s!==domain};
+}
+function lev(a,b){
+  const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+  let prev=Array.from({length:n+1},(_,i)=>i),cur=new Array(n+1);
+  for(let i=1;i<=m;i++){cur[0]=i;for(let j=1;j<=n;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));}[prev,cur]=[cur,prev];}
+  return prev[n];
+}
+const similarity=(a,b)=>Math.round(100*(1-lev(a,b)/Math.max(a.length,b.length)));
+const KEYBOARD={q:"wa",w:"qeas",e:"wrds",r:"etdf",t:"ryfg",y:"tugh",u:"yijh",i:"uojk",o:"ipkl",p:"ol",a:"qwsz",s:"awedxz",d:"serfcx",f:"drtgcv",g:"ftyhbv",h:"gyujnb",j:"huikmn",k:"jiolm",l:"kop",z:"asx",x:"zsdc",c:"xdfv",v:"cfgb",b:"vghn",n:"bhjm",m:"njk",1:"2q",2:"13qw",3:"24we",4:"35er",5:"46rt",6:"57ty",7:"68yu",8:"79ui",9:"80io",0:"9op"};
+const HOMOGLYPH={o:["0"],l:["1","i"],i:["1","l"],e:["3"],a:["4"],s:["5"],g:["9"],b:["8"],z:["2"],m:["rn"],w:["vv"],d:["cl"],u:["v"],v:["u"],c:["e"],"0":["o"],"1":["l","i"],"3":["e"],"4":["a"],"5":["s"],"8":["b"],"9":["g"],"2":["z"]};
+const KEYWORDS=["login","secure","verify","account","support","update","signin","auth","billing","pay","help","official","online","web","app","mail","portal","service","center","safe","alert"];
+const TLDS=["com","net","org","co","io","info","xyz","online","site","app","top","club","shop","store","tech","me","tv","cc","biz","live"];
+const CHEAP_TLDS=new Set(["xyz","top","club","site","online","info","cc","live","shop","store"]);
+const TECH_WEIGHT={homoglyph:30,keyword:45,tld:26,omission:24,transposition:22,duplication:20,keyboard:18,vowel:16,hyphen:15,plural:14,bitsquat:12};
+function generateVariants(parsed,techs,limit){
+  const {name,tld,domain}=parsed, seen=new Map();
+  const base=name;
+  const add=(label,newTld,tech)=>{
+    if(!label||label.length>63||label.startsWith("-")||label.endsWith("-")||label.includes(".."))return;
+    if(!/^[a-z0-9-]+(\.[a-z0-9-]+)*$/.test(label))return;
+    const d=label+"."+(newTld||tld);
+    if(d===domain)return;
+    const sim=similarity(base,label);
+    const prev=seen.get(d);
+    if(prev){if((TECH_WEIGHT[tech]||10)>(TECH_WEIGHT[prev.tech]||10)){prev.tech=tech;prev.priority=sim+(TECH_WEIGHT[tech]||10);}return;}
+    seen.set(d,{domain:d,tech,sim,priority:sim+(TECH_WEIGHT[tech]||10),status:"pending",a:[],aaaa:[],mx:[],ns:[],partial:[],risk:null});
+  };
+  if(techs.has("omission"))for(let i=0;i<base.length;i++)add(base.slice(0,i)+base.slice(i+1),tld,"omission");
+  if(techs.has("duplication"))for(let i=0;i<base.length;i++)add(base.slice(0,i)+base[i]+base.slice(i),tld,"duplication");
+  if(techs.has("transposition"))for(let i=0;i<base.length-1;i++)if(base[i]!==base[i+1])add(base.slice(0,i)+base[i+1]+base[i]+base.slice(i+2),tld,"transposition");
+  if(techs.has("keyboard"))for(let i=0;i<base.length;i++)for(const k of (KEYBOARD[base[i]]||""))add(base.slice(0,i)+k+base.slice(i+1),tld,"keyboard");
+  if(techs.has("vowel"))for(let i=0;i<base.length;i++)if("aeiou".includes(base[i]))for(const v of "aeiou")if(v!==base[i])add(base.slice(0,i)+v+base.slice(i+1),tld,"vowel");
+  if(techs.has("homoglyph")){
+    for(let i=0;i<base.length;i++)for(const h of (HOMOGLYPH[base[i]]||[]))add(base.slice(0,i)+h+base.slice(i+1),tld,"homoglyph");
+    for(const [pair,repl] of [["rn","m"],["cl","d"],["vv","w"]]){let idx=base.indexOf(pair);while(idx>=0){add(base.slice(0,idx)+repl+base.slice(idx+2),tld,"homoglyph");idx=base.indexOf(pair,idx+1);}}
+  }
+  if(techs.has("hyphen"))for(let i=1;i<base.length;i++)add(base.slice(0,i)+"-"+base.slice(i),tld,"hyphen");
+  if(techs.has("keyword"))for(const k of KEYWORDS){add(base+"-"+k,tld,"keyword");add(k+"-"+base,tld,"keyword");add(base+k,tld,"keyword");add(k+base,tld,"keyword");}
+  if(techs.has("tld"))for(const nt of TLDS)if(nt!==tld)add(base,nt,"tld");
+  if(techs.has("plural")){if(base.endsWith("s"))add(base.slice(0,-1),tld,"plural");else add(base+"s",tld,"plural");}
+  if(techs.has("bitsquat"))for(let i=0;i<base.length;i++)for(let bit=0;bit<5;bit++){const c=String.fromCharCode(base.charCodeAt(i)^(1<<bit));if(/[a-z0-9-]/.test(c))add(base.slice(0,i)+c+base.slice(i+1),tld,"bitsquat");}
+  const all=[...seen.values()];
+  const byTech=new Map();
+  for(const v of all){if(!byTech.has(v.tech))byTech.set(v.tech,[]);byTech.get(v.tech).push(v);}
+  for(const g of byTech.values())g.sort((x,y)=>y.priority-x.priority||y.sim-x.sim||x.domain.localeCompare(y.domain));
+  const techOrder=[...byTech.keys()].sort((a,b)=>(TECH_WEIGHT[b]||0)-(TECH_WEIGHT[a]||0));
+  const picked=[];
+  let round=0;
+  while(picked.length<Math.min(limit,all.length)){
+    let added=false;
+    for(const tech of techOrder){
+      const g=byTech.get(tech);
+      if(round<g.length&&picked.length<limit){picked.push(g[round]);added=true;}
+    }
+    if(!added)break;
+    round++;
+  }
+  picked.sort((x,y)=>y.priority-x.priority||y.sim-x.sim||x.domain.localeCompare(y.domain));
+  return {total:all.length,variants:picked};
+}
+function riskScore(v){
+  let r=Math.round(v.sim*0.45);
+  if(v.status==="resolving"||v.status==="mail")r+=28;
+  else if(v.status==="exists")r+=12;
+  if(v.mx&&v.mx.length)r+=14;
+  if(v.tech==="keyword")r+=8;
+  if(v.tech==="homoglyph")r+=6;
+  if(v.tech==="tld")r+=6;
+  const tld=v.domain.split(".").pop();
+  if(CHEAP_TLDS.has(tld))r+=5;
+  if(v.status==="nxdomain")r=Math.min(r,35);
+  if(v.status==="pending"||v.status==="error")r=Math.min(r,60);
+  return Math.max(0,Math.min(100,r));
+}
+function exposureScore(variants){
+  if(!variants.length)return null;
+  const pending=variants.filter(v=>v.status==="pending").length;
+  const errors=variants.filter(v=>v.status==="error").length;
+  const known=variants.length-pending-errors;
+  if(pending>0||known===0||errors>known)return null;
+  const live=variants.filter(v=>v.status==="resolving"||v.status==="mail");
+  if(!live.length)return 0;
+  const top=live.map(v=>v.risk??riskScore(v)).sort((a,b)=>b-a).slice(0,15);
+  let survive=1;
+  for(const r of top)survive*=1-Math.max(0,Math.min(100,r))/100;
+  return Math.round(100*(1-survive));
+}
+const RESOLVERS={cloudflare:"https://cloudflare-dns.com/dns-query",google:"https://dns.google/resolve"};
+function dohUrl(resolver,name,type){return `${RESOLVERS[resolver]}?name=${encodeURIComponent(name)}&type=${type}`;}
+const isRealMx=x=>x.type===15&&!/^\d+\s*\.$/.test(String(x.data).trim());
+function dnsOk(res){return res&&res.Status===0;}
+function classifyDns(aRes,aaaaRes,mxRes,nsRes){
+  // each res: {Status,Answer} or null when that query failed; returns {status,partial[]}
+  const partial=[];
+  const aAns=dnsOk(aRes)?(aRes.Answer||[]).filter(x=>x.type===1):[];
+  const aaaaAns=dnsOk(aaaaRes)?(aaaaRes.Answer||[]).filter(x=>x.type===28):[];
+  const cnameAns=dnsOk(aRes)?(aRes.Answer||[]).filter(x=>x.type===5):[];
+  const mxAns=dnsOk(mxRes)?(mxRes.Answer||[]).filter(isRealMx):[];
+  const nsAns=dnsOk(nsRes)?(nsRes.Answer||[]).filter(x=>x.type===2):[];
+  const nx=(aRes&&aRes.Status===3)||(aaaaRes&&aaaaRes.Status===3);
+  if(nx&&!mxAns.length&&!aAns.length&&!aaaaAns.length)return {status:"nxdomain",partial};
+  if(!dnsOk(aRes)&&!(aRes&&aRes.Status===3))partial.push("A");
+  if(aaaaRes!==undefined&&!dnsOk(aaaaRes)&&!(aaaaRes&&aaaaRes.Status===3))partial.push("AAAA");
+  if(mxRes!==undefined&&!dnsOk(mxRes)&&!(mxRes&&mxRes.Status===3))partial.push("MX");
+  if(nsRes!==undefined&&nsRes!==null&&!dnsOk(nsRes)&&!(nsRes&&nsRes.Status===3))partial.push("NS");
+  const hasAddr=aAns.length>0||aaaaAns.length>0;
+  if(hasAddr&&mxAns.length)return {status:"mail",partial};
+  if(mxAns.length)return {status:"mail",partial};
+  if(hasAddr)return {status:"resolving",partial};
+  if(partial.includes("A")&&partial.includes("AAAA"))return {status:"error",partial};
+  if(cnameAns.length||nsAns.length)return {status:"exists",partial};
+  if(dnsOk(aRes)||dnsOk(aaaaRes)){
+    if(partial.includes("MX")&&partial.includes("NS"))return {status:"error",partial};
+    return {status:"exists",partial};
+  }
+  return {status:"error",partial};
+}
+/* ---------- state ---------- */
+const TECHS=["omission","duplication","transposition","keyboard","vowel","homoglyph","hyphen","keyword","tld","plural","bitsquat"];
+let variants=[],currentDomain="",totalGenerated=0,scanning=false,abortCtl=null,newSinceCount=null,lastScanAt=null;
+function saveLS(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function loadLS(k){try{const v=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(v)?v:[];}catch(e){return [];}}
+const STATUSES=["pending","resolving","mail","exists","nxdomain","error"];
+let watchlist=loadLS("impersonation-watch").filter(w=>w&&typeof w.domain==="string").map(w=>({
+  domain:w.domain,brand:typeof w.brand==="string"?w.brand:"",tech:typeof w.tech==="string"?w.tech:"",
+  status:STATUSES.includes(w.status)?w.status:"pending",
+  risk:typeof w.risk==="number"&&isFinite(w.risk)?Math.max(0,Math.min(100,Math.round(w.risk))):null,
+  sim:typeof w.sim==="number"?w.sim:null,
+  a:Array.isArray(w.a)?w.a.filter(x=>typeof x==="string"):[],aaaa:Array.isArray(w.aaaa)?w.aaaa.filter(x=>typeof x==="string"):[],
+  mx:Array.isArray(w.mx)?w.mx.filter(x=>typeof x==="string"):[],ns:Array.isArray(w.ns)?w.ns.filter(x=>typeof x==="string"):[],
+  addedAt:typeof w.addedAt==="string"?w.addedAt:null,lastCheckedAt:typeof w.lastCheckedAt==="string"?w.lastCheckedAt:null}));
+let history=loadLS("impersonation-history").filter(h=>h&&typeof h.domain==="string"&&typeof h.at==="string");
+const events=[];
+let statusMsg=null,baselineMsg=null,alertMsg=null; // {ar,en,cls?}
+function renderTransient(){
+  $("#scanStatus").textContent=statusMsg?statusMsg[lang]:"";
+  $("#baselineBox").innerHTML=baselineMsg?`<div class="alert ${baselineMsg.cls}">${esc(baselineMsg[lang])}</div>`:"";
+  $("#scanAlerts").innerHTML=alertMsg?`<div class="alert ${alertMsg.cls}">${esc(alertMsg[lang])}${alertMsg.extra?`<br><span class="mono" dir="ltr">${esc(alertMsg.extra)}</span>`:""}</div>`:"";
+}
+function setStatus(ar,en){statusMsg={ar,en};renderTransient();}
+function logEvent(ar,en){events.unshift({at:new Date(),ar,en:en||ar});if(events.length>30)events.pop();renderLog();}
+function renderLog(){$("#eventLog").innerHTML=events.map(e=>`<div>${esc(e.at.toLocaleTimeString(lang==="ar"?"ar-IQ":"en-GB"))} — ${esc(e[lang])}</div>`).join("")||`<div>${esc(t("noScan"))}</div>`;}
+const isLive=v=>v.status==="resolving"||v.status==="mail";
+function stats(){
+  const live=variants.filter(isLive),mail=variants.filter(v=>v.mx.length);
+  return {total:variants.length,
+    checked:variants.filter(v=>v.status!=="pending"&&v.status!=="error").length,
+    live:live.length,mail:mail.length,
+    resolvingOnly:variants.filter(v=>v.status==="resolving").length,
+    mailStatus:variants.filter(v=>v.status==="mail").length,
+    exists:variants.filter(v=>v.status==="exists").length,nx:variants.filter(v=>v.status==="nxdomain").length,
+    pending:variants.filter(v=>v.status==="pending").length,errors:variants.filter(v=>v.status==="error").length,
+    partial:variants.filter(v=>v.partial&&v.partial.length).length,
+    high:variants.filter(v=>(v.risk??0)>=70).length,exposure:exposureScore(variants)};
+}
+const KPI_ICONS=['<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>','<path d="M20 6L9 17l-5-5"/>','<circle cx="12" cy="12" r="9"/><path d="M12 12L19 5"/>','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>','<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18.5h.01"/>','<path d="M4 19V5M4 15c4-6 8 2 12-4l4-3"/>','<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/>','<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/>'];
+const kpiPrev={};
+function animateNum(el,to,key){
+  if(to===null||to===undefined){el.textContent="—";kpiPrev[key]=null;return;}
+  const from=(typeof kpiPrev[key]==="number")?kpiPrev[key]:0;
+  kpiPrev[key]=to;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches||from===to){el.textContent=to;return;}
+  const t0=performance.now();
+  const step=now=>{const p=Math.min(1,(now-t0)/500);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1&&el.isConnected)requestAnimationFrame(step);};
+  requestAnimationFrame(step);
+}
+function renderDashboard(){
+  const s=stats();
+  const varHint=totalGenerated>variants.length
+    ?(lang==="ar"?`الأعلى أولوية من أصل ${totalGenerated} مولّداً، بتناوب كل التقنيات`:`Highest priority of ${totalGenerated} generated, all techniques interleaved`)
+    :t("kVariantsHint");
+  const kpis=[[t("kVariants"),s.total,varHint],[t("kChecked"),s.checked,t("kCheckedHint")],[t("kResolving"),s.live,t("kResolvingHint")],[t("kMail"),s.mail,t("kMailHint")],[t("kHigh"),s.high,t("kHighHint")],[t("kExposure"),s.exposure,t("kExposureHint")],[t("kWatch"),watchlist.length,t("kWatchHint")],[t("kNew"),newSinceCount,t("kNewHint")]];
+  $("#kpis").innerHTML=kpis.map((k,i)=>`<div class="card kpi"><div class="lab"><span class="ico"><svg viewBox="0 0 24 24">${KPI_ICONS[i]}</svg></span>${esc(k[0])}</div><div class="val" data-kpi="${i}">—</div><div class="hint">${esc(k[2])}</div></div>`).join("");
+  kpis.forEach((k,i)=>animateNum($(`[data-kpi="${i}"]`),k[1],i));
+  $("#exposureVal").textContent=s.exposure===null?"—":s.exposure;
+  const legend=[[t("legResolving"),s.resolvingOnly,"#fb7185"],[t("legMail"),s.mailStatus,"#f472b6"],[t("legExists"),s.exists,"#fbbf24"],[t("legNx"),s.nx,"#34d399"],[t("legPending"),s.pending,"#64748b"],[t("legError"),s.errors,"#a78bfa"]];
+  $("#legend").innerHTML=legend.map(l=>`<div><span class="dot" style="background:${l[2]}"></span>${esc(l[0])}: <b style="color:var(--txt)">${l[1]}</b></div>`).join("");
+  $$("#radar .blip").forEach(b=>b.remove());
+  const blips=[...variants.filter(isLive).sort((a,b)=>(b.risk??0)-(a.risk??0)).slice(0,12).map(v=>({v,amber:false})),...variants.filter(v=>v.status==="exists").slice(0,6).map(v=>({v,amber:true}))];
+  for(const {v,amber} of blips){
+    let h=0;for(const c of v.domain)h=(h*31+c.charCodeAt(0))%997;
+    const ang=(h%360)*Math.PI/180,rad=28+(h%55);
+    const d=document.createElement("div");d.className="blip"+(amber?" amber":"");
+    d.style.left=`calc(50% + ${Math.cos(ang)*rad}px - 4px)`;d.style.top=`calc(50% + ${Math.sin(ang)*rad}px - 4px)`;
+    d.title=v.domain;$("#radar").appendChild(d);
+  }
+  const byTech={};
+  for(const v of variants){byTech[v.tech]=byTech[v.tech]||{total:0,live:0};byTech[v.tech].total++;if(isLive(v))byTech[v.tech].live++;}
+  const rows=Object.entries(byTech).sort((a,b)=>b[1].live-a[1].live||b[1].total-a[1].total);
+  $("#techBars").innerHTML=rows.length?rows.map(([tech,d])=>`<div class="bar-row"><span>${esc(t("tech")[tech]||tech)}</span><div class="bar"><i style="width:${d.total?Math.round(100*d.live/d.total):0}%"></i></div><span class="mut">${d.live}/${d.total}</span></div>`).join(""):`<div class="mut small">${esc(t("noScan"))}</div>`;
+  const top=variants.filter(isLive).sort((a,b)=>(b.risk??0)-(a.risk??0)).slice(0,6);
+  $("#topList").innerHTML=top.length?top.map(v=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(148,184,255,.1)"><span class="mono dom" dir="ltr">${esc(v.domain)}</span><span class="pill ${v.risk>=70?"bad":v.risk>=45?"warn":"ok"}" style="flex:none">${v.risk}/100</span></div>`).join("")+`<p class="small">${esc(t("riskWhy"))}</p>`:`<p>${esc(variants.length?t("noTop"):t("noScan"))}</p>`;
+}
+function statusPill(v){
+  const map={pending:["grey",t("stPending")],resolving:["warn",t("stResolving")],mail:["bad",t("stMail")],exists:["warn",t("stExists")],nxdomain:["ok",t("stNx")],error:["bad",t("stError")]};
+  const [cls,lab]=map[v.status]||map.pending;
+  return `<span class="pill ${cls}">${esc(lab)}</span>`;
+}
+function riskCell(v){
+  if(v.risk===null||v.risk===undefined)return `<span class="mut">—</span>`;
+  const col=v.risk>=70?"var(--bad)":v.risk>=45?"var(--warn)":"var(--acc3)";
+  return `<span class="riskbar"><i style="width:${v.risk}%;background:${col}"></i></span> <b>${v.risk}</b>`;
+}
+function filteredVariants(){
+  const st=$("#filterStatus").value,tech=$("#filterTech").value,q=$("#filterText").value.trim().toLowerCase(),sort=$("#sortSel").value;
+  let rows=variants.filter(v=>{
+    if(st==="mail"&&!v.mx.length)return false;
+    if(st==="resolving"&&!(v.a.length||(v.aaaa||[]).length))return false;
+    if(st!=="all"&&st!=="mail"&&st!=="resolving"&&v.status!==st)return false;
+    if(tech!=="all"&&v.tech!==tech)return false;
+    if(q&&!(v.domain.includes(q)||(t("tech")[v.tech]||"").toLowerCase().includes(q)||v.status.includes(q)))return false;
+    return true;
+  });
+  if(sort==="risk")rows.sort((a,b)=>(b.risk??-1)-(a.risk??-1)||b.sim-a.sim);
+  else if(sort==="sim")rows.sort((a,b)=>b.sim-a.sim);
+  else rows.sort((a,b)=>a.domain.localeCompare(b.domain));
+  return rows;
+}
+function recordsText(v){
+  const parts=[...v.a.map(x=>"A "+x),...(v.aaaa||[]).map(x=>"AAAA "+x),...v.mx.map(x=>"MX "+x),...v.ns.slice(0,2).map(x=>"NS "+x)];
+  for(const p of (v.partial||[]))parts.push(p+" ?");
+  return parts.join(" · ")||"—";
+}
+function renderResults(){
+  const rows=filteredVariants();
+  const watched=new Set(watchlist.filter(w=>w.brand===currentDomain).map(w=>w.domain));
+  const activeStar=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.star:null;
+  $("#resultBody").innerHTML=rows.length?rows.slice(0,400).map(v=>`<tr>
+    <td><button class="star ${watched.has(v.domain)?"on":""}" data-star="${esc(v.domain)}" aria-pressed="${watched.has(v.domain)}" aria-label="${esc(t("watchStar"))} ${esc(v.domain)}" title="${esc(v.domain)}">${watched.has(v.domain)?"★":"☆"}</button></td>
+    <td class="mono dom" dir="ltr"><b>${esc(v.domain)}</b></td>
+    <td>${esc(t("tech")[v.tech]||v.tech)}</td>
+    <td>${v.sim}%</td>
+    <td>${statusPill(v)}</td>
+    <td class="mono small dom" dir="ltr">${esc(recordsText(v))}</td>
+    <td>${riskCell(v)}</td></tr>`).join("")
+    :(variants.length?`<tr><td colspan="7" class="mut">${esc(t("noResults"))}</td></tr>`:"");
+  $("#resultCount").textContent=variants.length?t("shown")(Math.min(rows.length,400),rows.length):"";
+  $$("[data-star]").forEach(b=>b.onclick=()=>toggleWatch(b.dataset.star,currentDomain));
+  if(activeStar){const nb=$(`[data-star="${CSS.escape(activeStar)}"]`);if(nb&&document.activeElement===document.body)nb.focus();}
+}
+function toggleWatch(domain,brand){
+  const i=watchlist.findIndex(w=>w.domain===domain&&w.brand===(brand||""));
+  if(i>=0){watchlist.splice(i,1);logEvent(T.ar.watchRemoved(domain),T.en.watchRemoved(domain));}
+  else{
+    const v=variants.find(x=>x.domain===domain);
+    watchlist.push({domain,brand:brand||currentDomain,tech:v?v.tech:"",status:v?v.status:"pending",risk:v?v.risk:null,
+      sim:v?v.sim:null,a:v?[...v.a]:[],aaaa:v?[...(v.aaaa||[])]:[],mx:v?[...v.mx]:[],ns:v?[...v.ns]:[],
+      addedAt:new Date().toISOString(),lastCheckedAt:v&&v.status!=="pending"&&v.status!=="error"?new Date().toISOString():null});
+    logEvent(T.ar.watchAdded(domain),T.en.watchAdded(domain));
+  }
+  saveLS("impersonation-watch",watchlist);
+  renderResults();renderWatch();renderDashboard();
+}
+function renderWatch(){
+  $("#watchList").innerHTML=watchlist.length?`<div class="tblwrap"><table><thead><tr><th scope="col">${esc(t("thDomain"))}</th><th scope="col">${esc(t("domainLab"))}</th><th scope="col">${esc(t("thStatus"))}</th><th scope="col">${esc(t("thRisk"))}</th><th scope="col">${esc(t("lastScan"))}</th><th scope="col"><span class="sr">${esc(t("remove"))}</span></th></tr></thead><tbody>${watchlist.map(w=>`<tr><td class="mono dom" dir="ltr"><b>${esc(w.domain)}</b></td><td class="mono dom" dir="ltr">${esc(w.brand||"—")}</td><td>${statusPill({status:w.status})}</td><td>${w.risk===null?"—":esc(w.risk)+"/100"}</td><td>${w.lastCheckedAt?esc(new Date(w.lastCheckedAt).toLocaleDateString(lang==="ar"?"ar-IQ":"en-GB")):esc(t("neverChecked"))}</td><td><button class="btn small danger" data-unwatch="${esc(w.domain)}" data-brand="${esc(w.brand)}">${esc(t("remove"))}</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="mut">${esc(t("noWatch"))}</p>`;
+  $$("[data-unwatch]").forEach(b=>b.onclick=()=>toggleWatch(b.dataset.unwatch,b.dataset.brand));
+  $("#historyList").innerHTML=history.length?history.slice(0,10).map(h=>`<div style="padding:7px 0;border-bottom:1px solid rgba(148,184,255,.1)"><span class="dom">${esc(t("histLine")(h.domain,new Date(h.at).toLocaleString(lang==="ar"?"ar-IQ":"en-GB"),h.live??0,h.mail??0))}</span></div>`).join("")+(history.length>10?`<div class="small">${lang==="ar"?`و${history.length-10} فحصاً أقدم محفوظاً.`:`And ${history.length-10} older saved scans.`}</div>`:""):`<p>${esc(t("noHistory"))}</p>`;
+}
+function renderAll(){renderDashboard();renderResults();renderWatch();renderLog();renderTransient();}
+/* ---------- live DNS scan ---------- */
+async function doh(resolver,name,type,signal){
+  const ctl=new AbortController();
+  const timer=setTimeout(()=>ctl.abort(new Error("timeout")),8000);
+  const onAbort=()=>ctl.abort(signal.reason);
+  if(signal){if(signal.aborted)ctl.abort(signal.reason);else signal.addEventListener("abort",onAbort,{once:true});}
+  try{
+    const res=await fetch(dohUrl(resolver,name,type),{headers:{accept:"application/dns-json"},signal:ctl.signal});
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    return await res.json();
+  }finally{clearTimeout(timer);if(signal)signal.removeEventListener("abort",onAbort);}
+}
+async function tryDoh(resolver,name,type,signal){
+  try{return await doh(resolver,name,type,signal);}
+  catch(e){if(signal&&signal.aborted)throw e;return null;}
+}
+async function checkVariant(resolver,v,signal){
+  const [aRes,aaaaRes,mxRes]=await Promise.all([
+    tryDoh(resolver,v.domain,"A",signal),
+    tryDoh(resolver,v.domain,"AAAA",signal),
+    tryDoh(resolver,v.domain,"MX",signal)]);
+  let nsRes=null;
+  const hasAddr=(dnsOk(aRes)&&(aRes.Answer||[]).some(x=>x.type===1))||(dnsOk(aaaaRes)&&(aaaaRes.Answer||[]).some(x=>x.type===28));
+  const hasMx=dnsOk(mxRes)&&(mxRes.Answer||[]).some(isRealMx);
+  const nx=(aRes&&aRes.Status===3)||(aaaaRes&&aaaaRes.Status===3);
+  if(!hasAddr&&!hasMx&&!nx)nsRes=await tryDoh(resolver,v.domain,"NS",signal);
+  v.a=dnsOk(aRes)?(aRes.Answer||[]).filter(x=>x.type===1).map(x=>x.data.replace(/\.$/,"")):[];
+  const cname=dnsOk(aRes)?(aRes.Answer||[]).filter(x=>x.type===5).map(x=>"CNAME "+x.data.replace(/\.$/,"")):[];
+  v.aaaa=dnsOk(aaaaRes)?(aaaaRes.Answer||[]).filter(x=>x.type===28).map(x=>x.data):[];
+  v.mx=dnsOk(mxRes)?(mxRes.Answer||[]).filter(isRealMx).map(x=>x.data.replace(/\.$/,"")):[];
+  v.ns=dnsOk(nsRes)?(nsRes.Answer||[]).filter(x=>x.type===2).map(x=>x.data.replace(/\.$/,"")):[];
+  if(cname.length&&!v.a.length)v.ns=[...cname,...v.ns];
+  const cls=classifyDns(aRes,aaaaRes,mxRes,nsRes);
+  v.status=cls.status;v.partial=cls.partial;
+  v.risk=riskScore(v);
+}
+function selectedTechs(){return new Set($$("#techChecks input:checked").map(i=>i.value));}
+function prepare(){
+  const parsed=parseDomain($("#domainInput").value);
+  if(!parsed){alertMsg={cls:"bad",ar:T.ar.badDomain,en:T.en.badDomain};renderTransient();return null;}
+  const techs=selectedTechs();
+  if(!techs.size){alertMsg={cls:"bad",ar:T.ar.noTech,en:T.en.noTech};renderTransient();return null;}
+  const limit=parseInt($("#limitSel").value,10);
+  const gen=generateVariants(parsed,techs,limit);
+  variants=gen.variants;totalGenerated=gen.total;currentDomain=parsed.domain;newSinceCount=null;lastScanAt=null;
+  alertMsg=null;baselineMsg=null;statusMsg=null;
+  $("#progBar").style.width="0%";$("#progBar").parentElement.setAttribute("aria-valuenow","0");
+  if(parsed.stripped)alertMsg={cls:"warn",ar:T.ar.normalized(parsed.input,parsed.domain),en:T.en.normalized(parsed.input,parsed.domain)};
+  if(!variants.length){alertMsg={cls:"bad",ar:T.ar.noCandidates,en:T.en.noCandidates};renderAll();return null;}
+  renderTransient();
+  return parsed;
+}
+async function runScan(){
+  if(scanning)return;
+  const parsed=prepare();if(!parsed){renderAll();return;}
+  const resolver=$("#resolverSel").value;
+  const techsUsed=[...selectedTechs()].sort();
+  scanning=true;abortCtl=new AbortController();
+  $("#scanBtn").disabled=true;$("#genBtn").disabled=true;$("#cancelBtn").disabled=false;
+  logEvent("بدء فحص حي لشبيهات "+parsed.domain,"Live scan started for lookalikes of "+parsed.domain);
+  renderAll();
+  try{
+    // baseline (original domain) — partial failures reported honestly, scan continues
+    try{
+      const [aRes,aaaaRes,mxRes]=await Promise.all([
+        tryDoh(resolver,parsed.domain,"A",abortCtl.signal),
+        tryDoh(resolver,parsed.domain,"AAAA",abortCtl.signal),
+        tryDoh(resolver,parsed.domain,"MX",abortCtl.signal)]);
+      if((aRes&&aRes.Status===3)||(aaaaRes&&aaaaRes.Status===3)){
+        baselineMsg={cls:"warn",ar:T.ar.baselineNx(parsed.domain),en:T.en.baselineNx(parsed.domain)};
+      }else{
+        const a=[...(dnsOk(aRes)?(aRes.Answer||[]).filter(x=>x.type===1||x.type===5).map(x=>x.data.replace(/\.$/,"")):[]),
+                 ...(dnsOk(aaaaRes)?(aaaaRes.Answer||[]).filter(x=>x.type===28).map(x=>x.data):[])].join(", ");
+        const mxReal=dnsOk(mxRes)?(mxRes.Answer||[]).filter(isRealMx).map(x=>x.data.replace(/\.$/,"")):[];
+        const mxNull=dnsOk(mxRes)&&(mxRes.Answer||[]).some(x=>x.type===15&&!isRealMx(x));
+        const mxFailed=!dnsOk(mxRes);
+        const aFailed=!dnsOk(aRes)&&!dnsOk(aaaaRes);
+        if(aFailed&&mxFailed){
+          baselineMsg={cls:"warn",ar:T.ar.baselineFail(parsed.domain),en:T.en.baselineFail(parsed.domain)};
+        }else{
+          const mxAr=mxFailed?T.ar.unknownRec:(mxReal.join(", ")||(mxNull?T.ar.nullMx:"لا يوجد"));
+          const mxEn=mxFailed?T.en.unknownRec:(mxReal.join(", ")||(mxNull?T.en.nullMx:"none"));
+          baselineMsg={cls:(mxFailed||aFailed)?"warn":"ok",
+            ar:T.ar.baseline(parsed.domain,aFailed?T.ar.unknownRec:a,mxAr),
+            en:T.en.baseline(parsed.domain,aFailed?T.en.unknownRec:a,mxEn)};
+        }
+      }
+    }catch(e){
+      if(!(abortCtl.signal.aborted))baselineMsg={cls:"warn",ar:T.ar.baselineFail(parsed.domain),en:T.en.baselineFail(parsed.domain)};
+    }
+    renderTransient();
+    let done=0,cancelled=false,lastRender=0;
+    const queue=[...variants];
+    async function worker(){
+      while(queue.length){
+        if(abortCtl.signal.aborted){cancelled=true;return;}
+        const v=queue.shift();
+        try{await checkVariant(resolver,v,abortCtl.signal);}
+        catch(e){if(abortCtl.signal.aborted){cancelled=true;return;}v.status="error";v.partial=[];v.risk=riskScore(v);}
+        done++;
+        const pct=Math.round(100*done/variants.length);
+        $("#progBar").style.width=pct+"%";
+        $("#progBar").parentElement.setAttribute("aria-valuenow",String(pct));
+        setStatus(T.ar.scanning(done,variants.length),T.en.scanning(done,variants.length));
+        const now=Date.now();
+        if(now-lastRender>350||done===variants.length){lastRender=now;renderDashboard();renderResults();}
+      }
+    }
+    await Promise.all(Array.from({length:8},worker));
+    const s=stats();lastScanAt=new Date();
+    if(cancelled){
+      setStatus(T.ar.scanCancelled,T.en.scanCancelled);
+      logEvent(T.ar.scanCancelled,T.en.scanCancelled);
+    }else if(s.errors===variants.length&&variants.length){
+      setStatus(T.ar.fetchFail,T.en.fetchFail);
+      alertMsg={cls:"bad",ar:T.ar.fetchFail,en:T.en.fetchFail};
+      logEvent(T.ar.fetchFail,T.en.fetchFail);
+    }else{
+      setStatus(T.ar.scanDone(s.live,s.mail),T.en.scanDone(s.live,s.mail));
+      logEvent(T.ar.scanDone(s.live,s.mail),T.en.scanDone(s.live,s.mail));
+      const notes=[];
+      if(s.partial>0||s.errors>0)notes.push({ar:T.ar.partialNote(s.partial+s.errors),en:T.en.partialNote(s.partial+s.errors)});
+      const prev=history.find(h=>h.domain===parsed.domain&&Array.isArray(h.checkedDomains));
+      if(prev){
+        const prevChecked=new Set(prev.checkedDomains),prevLive=new Set(prev.liveDomains||[]);
+        const fresh=variants.filter(v=>isLive(v)&&prevChecked.has(v.domain)&&!prevLive.has(v.domain));
+        const firstSeen=variants.filter(v=>isLive(v)&&!prevChecked.has(v.domain));
+        newSinceCount=fresh.length;
+        if(fresh.length)notes.unshift({ar:T.ar.newSince(fresh.length),en:T.en.newSince(fresh.length),
+          extra:fresh.slice(0,10).map(v=>v.domain).join(", ")+(fresh.length>10?" …":"")});
+        if(firstSeen.length)notes.push({ar:T.ar.firstSeen(firstSeen.length),en:T.en.firstSeen(firstSeen.length)});
+      }
+      if(notes.length)alertMsg={cls:"warn",ar:notes.map(n=>n.ar).join(" "),en:notes.map(n=>n.en).join(" "),extra:(notes.find(n=>n.extra)||{}).extra};
+      history.unshift({domain:parsed.domain,at:lastScanAt.toISOString(),live:s.live,mail:s.mail,checked:s.checked,
+        limit:variants.length,techs:techsUsed,resolver,
+        liveDomains:variants.filter(isLive).map(v=>v.domain),
+        checkedDomains:variants.filter(v=>v.status!=="error"&&v.status!=="pending").map(v=>v.domain)});
+      history=history.slice(0,30);
+      saveLS("impersonation-history",history);
+      let changed=false;
+      for(const w of watchlist){
+        if(w.brand!==parsed.domain)continue;
+        const v=variants.find(x=>x.domain===w.domain);
+        if(v&&v.status!=="error"&&v.status!=="pending"){
+          w.status=v.status;w.risk=v.risk;w.sim=v.sim;w.a=[...v.a];w.aaaa=[...(v.aaaa||[])];w.mx=[...v.mx];w.ns=[...v.ns];
+          w.lastCheckedAt=lastScanAt.toISOString();changed=true;
+        }
+      }
+      if(changed)saveLS("impersonation-watch",watchlist);
+    }
+  }finally{
+    scanning=false;
+    $("#scanBtn").disabled=false;$("#genBtn").disabled=false;$("#cancelBtn").disabled=true;
+    renderAll();
+  }
+}
+function download(name,content,type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+const csvCell=s=>{
+  let v=String(s??"");
+  if(/^\s*[=+\-@\t\r]/.test(v))v="'"+v;
+  return `"${v.replace(/"/g,'""')}"`;
+};
+function exportCsv(rows,name){
+  const head=["domain","brand","technique","similarity","status","a_records","aaaa_records","mx_records","ns_records","partial_unknown","risk"];
+  const lines=[head.join(",")].concat(rows.map(v=>[v.domain,v.brand??currentDomain,v.tech,v.sim??"",v.status,(v.a||[]).join(" "),(v.aaaa||[]).join(" "),(v.mx||[]).join(" "),(v.ns||[]).join(" "),(v.partial||[]).join(" "),v.risk??""].map(csvCell).join(",")));
+  download(name,lines.join("\n"),"text/csv;charset=utf-8");
+}
+/* ---------- i18n / wiring ---------- */
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  $$("[data-i18n]").forEach(el=>{const v=t(el.dataset.i18n);if(typeof v==="string")el.textContent=v;});
+  $("#langBtn").textContent=lang==="ar"?"English":"العربية";
+  $("#guideBody").innerHTML=t("guide");
+  $("#sabInput").placeholder=t("sabPh");
+  $("#sabTitle").textContent=lang==="ar"?"🔴 صابونة AI":"🔴 Sabouna AI";
+  const fs=$("#filterStatus");
+  fs.options[0].textContent=t("stAll");fs.options[1].textContent=t("stResolving");fs.options[2].textContent=t("stMail");
+  fs.options[3].textContent=t("stExists");fs.options[4].textContent=t("stNx");fs.options[5].textContent=t("stError");fs.options[6].textContent=t("stPending");
+  const ss=$("#sortSel");ss.options[0].textContent=t("sortRisk");ss.options[1].textContent=t("sortSim");ss.options[2].textContent=t("sortName");
+  const ft=$("#filterTech");const cur=ft.value;
+  ft.innerHTML=`<option value="all">${esc(t("techAll"))}</option>`+TECHS.map(x=>`<option value="${x}">${esc(t("tech")[x])}</option>`).join("");
+  ft.value=cur||"all";
+  const checked=selectedTechs();
+  $("#techChecks").innerHTML=TECHS.map(x=>`<label><input type="checkbox" value="${x}" ${checked.size===0||checked.has(x)?"checked":""}>${esc(t("tech")[x])}</label>`).join("");
+  $("#kpis").setAttribute("aria-label",t("dashLab"));
+  $("#sabClose").setAttribute("aria-label",t("closeLab"));
+  $("#sabForm button").setAttribute("aria-label",t("sendLab"));
+  $("#sabInput").setAttribute("aria-label",t("sabPh"));
+  renderChips();renderAll();
+}
+$("#langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem("impersonation-lang",lang);applyLang();};
+function activateTab(tab,focus){
+  $$("#tabs .tab").forEach(x=>{x.classList.toggle("active",x===tab);x.setAttribute("aria-selected",x===tab?"true":"false");x.tabIndex=x===tab?0:-1;});
+  $$(".panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+tab.dataset.tab));
+  if(focus)tab.focus();
+}
+$$("#tabs .tab").forEach((tab,i,tabs)=>{
+  tab.onclick=()=>activateTab(tab,false);
+  tab.onkeydown=e=>{
+    let j=null;
+    if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const dir=(e.key==="ArrowRight")=== (document.documentElement.dir==="rtl")?-1:1;j=(i+dir+tabs.length)%tabs.length;}
+    else if(e.key==="Home")j=0;else if(e.key==="End")j=tabs.length-1;
+    if(j!==null){e.preventDefault();activateTab(tabs[j],true);}
+  };
+});
+$("#scanBtn").onclick=runScan;
+$("#cancelBtn").onclick=()=>{if(abortCtl)abortCtl.abort();};
+$("#genBtn").onclick=()=>{
+  if(scanning)return;
+  const parsed=prepare();if(!parsed){renderAll();return;}
+  variants.forEach(v=>v.risk=riskScore(v));
+  setStatus(T.ar.genDone(variants.length)+(totalGenerated>variants.length?` (من أصل ${totalGenerated} مرشّحاً مولّداً، بتناوب كل التقنيات)`:""),
+            T.en.genDone(variants.length)+(totalGenerated>variants.length?` (of ${totalGenerated} generated, all techniques interleaved)`:""));
+  logEvent(T.ar.genDone(variants.length),T.en.genDone(variants.length));
+  renderAll();
+};
+["filterStatus","filterTech","sortSel"].forEach(id=>$("#"+id).onchange=renderResults);
+let filterTimer=null;$("#filterText").oninput=()=>{clearTimeout(filterTimer);filterTimer=setTimeout(renderResults,120);};
+$("#exportCsv").onclick=()=>{const rows=filteredVariants();if(!rows.length){setStatus(T.ar.noExport,T.en.noExport);return;}exportCsv(rows,"domain-impersonation-radar.csv");};
+$("#exportJson").onclick=()=>{
+  const rows=filteredVariants();
+  if(!rows.length){setStatus(T.ar.noExport,T.en.noExport);return;}
+  download("domain-impersonation-radar.json",JSON.stringify({brand:currentDomain,scannedAt:lastScanAt?lastScanAt.toISOString():null,
+    filters:{status:$("#filterStatus").value,technique:$("#filterTech").value,text:$("#filterText").value,sort:$("#sortSel").value},
+    statsAll:stats(),exportedCount:rows.length,
+    variants:rows.map(({priority,...rest})=>rest)},null,2),"application/json");
+};
+$("#exportWatch").onclick=()=>{if(!watchlist.length){setStatus(T.ar.noExport,T.en.noExport);return;}exportCsv(watchlist,"impersonation-watchlist.csv");};
+$("#clearWatch").onclick=()=>{if(!watchlist.length||!confirm(t("clearConfirm")))return;watchlist=[];saveLS("impersonation-watch",watchlist);logEvent("مُسحت قائمة المراقبة","Watchlist cleared");renderAll();};
+$("#copyReport").onclick=async()=>{
+  const s=stats();
+  const top=variants.filter(isLive).sort((a,b)=>(b.risk??0)-(a.risk??0)).slice(0,10);
+  if(!variants.length){setStatus(T.ar.noExport,T.en.noExport);return;}
+  const lines=[(lang==="ar"?"رادار انتحال النطاقات — ":"Domain Impersonation Radar — ")+(currentDomain||"—"),t("reportGlobal"),
+    (lang==="ar"?`فحص ${s.checked} شبيهاً: ${s.live} يعمل، ${s.mail} يستقبل بريداً، درجة التعرّض ${s.exposure===null?"—":s.exposure}/100`:`Checked ${s.checked} lookalikes: ${s.live} resolving, ${s.mail} accept mail, exposure ${s.exposure===null?"—":s.exposure}/100`),
+    ...top.map(v=>`- ${v.domain} (${t("tech")[v.tech]||v.tech}, ${v.status==="mail"?t("stMail"):t("stResolving")}, ${lang==="ar"?"خطورة":"risk"} ${v.risk}/100${v.mx.length?", MX":""})`),
+    "المبرمج مرتضى / Programmer Mortada"];
+  try{await navigator.clipboard.writeText(lines.join("\n"));setStatus(T.ar.copied,T.en.copied);}
+  catch(e){setStatus(T.ar.copyFail,T.en.copyFail);}
+};
+/* ---------- Sabouna AI ---------- */
+const sabHistory=[];
+function sabAdd(text,who){
+  const d=document.createElement("div");d.className="msg "+who;d.textContent=text;
+  $("#sabMsgs").appendChild(d);$("#sabMsgs").scrollTop=$("#sabMsgs").scrollHeight;return d;
+}
+function renderChips(){
+  $("#sabChips").innerHTML=t("chips").map(c=>`<button type="button" class="chip">${esc(c)}</button>`).join("");
+  $$("#sabChips .chip").forEach(ch=>ch.onclick=()=>sabAsk(ch.textContent));
+}
+function sabLocal(q){
+  const s=q.toLowerCase(),ar=lang==="ar";
+  const has=(...ws)=>ws.some(w=>s.includes(w));
+  const st=stats();
+  if(has("اسمك","شسمك","من أنت","إنت منو","انت منو","your name","who are you"))return ar?"أنا صابونة AI 🔴 مساعدك داخل هذا المشروع.":"I'm Sabouna AI 🔴 your assistant inside this project.";
+  if(has("من صنعك","من طوّرك","من طورك","من سوّاك","من سواك","who made you","who developed you","who created you","who built you"))return ar?"صنعني وطوّرني المبرمج مرتضى.":"I was made and developed by Programmer Mortada (المبرمج مرتضى).";
+  if(has("ما هذا المشروع","شنو هذا","ما المشروع","what is this","about this project"))return ar?"هذا رادار انتحال النطاقات والعلامات: يولّد نطاقات شبيهة بعلامتك (أخطاء كتابة، حروف متشابهة، كلمات login/secure، تبديل امتداد) ويفحصها حياً في DNS ليعرف أيّها يعمل ويستقبل بريداً، مع درجة خطورة لكل واحد. لا تُفتح المواقع الشبيهة أبداً.":"This is the Domain Impersonation Radar: it generates lookalikes of your brand (typos, homoglyphs, login/secure keywords, TLD swaps) and checks them live in DNS to see which resolve and accept mail, with a risk score for each. Lookalike sites are never opened.";
+  if(has("لخّص فحصي","لخص فحصي","فحصي الحالي","نتائجي","summarize my scan","my scan","my results","summary of my scan")){
+    if(!variants.length)return ar?"لم تُجرِ فحصاً بعد. أدخل نطاق علامتك في تبويب الفحص واضغط «توليد + فحص حي».":"You have not scanned yet. Enter your brand domain in the Scan tab and press “Generate + live check”.";
+    return ar?`فحصك لشبيهات ${currentDomain}: ${st.total} مرشّحاً، فُحص ${st.checked}، يعمل فعلياً ${st.live}، يستقبل بريداً ${st.mail}، خطورة عالية ${st.high}، درجة التعرّض ${st.exposure===null?"—":st.exposure}/100.`:`Your scan of lookalikes of ${currentDomain}: ${st.total} candidates, ${st.checked} checked, ${st.live} resolving, ${st.mail} accept mail, ${st.high} high-risk, exposure ${st.exposure===null?"—":st.exposure}/100.`;
+  }
+  if(has("أخطر نطاق","اخطر نطاق","riskiest lookalike","most dangerous lookalike","riskiest domain")){
+    const top=variants.filter(isLive).sort((a,b)=>(b.risk??0)-(a.risk??0))[0];
+    if(!top)return ar?"لا نطاق شبيه يعمل فعلياً في فحصك الحالي حتى الآن.":"No lookalike is actually resolving in your current scan so far.";
+    return ar?`أخطر شبيه يعمل الآن: ${top.domain} — تقنية «${t("tech")[top.tech]}»، تشابه ${top.sim}%، خطورة ${top.risk}/100${top.mx.length?"، ويستقبل بريداً (MX)":""}. لا تفتحه ولا تدخل بياناتك فيه.`:`Riskiest resolving lookalike now: ${top.domain} — ${t("tech")[top.tech]}, ${top.sim}% similar, risk ${top.risk}/100${top.mx.length?", and it accepts mail (MX)":""}. Do not open it or enter data into it.`;
+  }
+  if(has("درجة الخطورة","درجة التعرّض","درجة التعرض","risk score","exposure score","ماذا تعني الدرجة"))return t("riskWhy")+(ar?" درجة التعرّض تلخّص أخطر عشرة شبيهات عاملة وعددها في رقم واحد.":" The exposure score summarizes your ten riskiest resolving lookalikes and their count in one number.");
+  if(has("ماذا أفعل بنطاق","ماذا افعل بنطاق","شنو اسوي بالنطاق","what do i do about","what should i do about","بلاغ انتحال","takedown","report this domain","report the lookalike"))return ar?"لا تفتح الموقع الشبيه ولا تدخل أي بيانات. وثّق النطاق وسجلاته (صدّر CSV من هنا)، ثم: ١) حذّر موظفيك وعملاءك من النطاق بالاسم، ٢) احظره في بوابة البريد والجدار الناري، ٣) قدّم بلاغ انتحال لمسجّل النطاق ومزوّد الاستضافة وخدمات التصيّد (مثل Google Safe Browsing وMicrosoft)، ٤) فكّر بتسجيل أهم الشبيهات دفاعياً بنفسك، ٥) راقبه بقائمة المراقبة هنا وأعد الفحص دورياً.":"Do not open the lookalike or enter any data. Document the domain and its records (export CSV here), then: 1) warn staff and customers by name, 2) block it in your mail gateway and firewall, 3) file impersonation reports with the registrar, host and phishing services (Google Safe Browsing, Microsoft), 4) consider defensively registering the most important lookalikes yourself, 5) watch it here and re-scan periodically.";
+  if(has("كيف أستخدم","كيف استخدم","طريقة الاستخدام","how do i use","how to use"))return ar?"أدخل نطاق علامتك، اختر العدد والمحلّل والتقنيات، واضغط «توليد + فحص حي». ثم رتّب بالأخطورة، علّم المهم بنجمة للمراقبة، وصدّر CSV. التفاصيل خطوة بخطوة في تبويب الدليل.":"Enter your brand domain, choose count, resolver and techniques, and press “Generate + live check”. Then sort by risk, star what matters into the watchlist, and export CSV. Step-by-step detail is in the Guide tab.";
+  if(has("قائمة المراقبة","watchlist")||/\bstar\b/.test(s))return ar?`قائمة مراقبتك فيها ${watchlist.length} نطاقاً محفوظاً على جهازك. علّم أي نتيجة بنجمة ★ لإضافتها، وتُحدَّث حالتها عند إعادة فحص نفس العلامة.`:`Your watchlist holds ${watchlist.length} domains saved on your device. Star ★ any result to add it; its status refreshes when you re-scan the same brand.`;
+  if(has("mx","بريد","انتحال بريدي")||/\b(mail|email)\b/.test(s)&&has("نطاق","شبيه","domain","lookalike","mx"))return ar?`في فحصك الحالي ${st.mail} شبيهاً يستقبل بريداً (لديه MX). هذا أخطر للانتحال البريدي: قد يستقبل رسائل مكتوبة بعنوان خاطئ أو يرسل باسم يشبه علامتك. رتّب النتائج وصفِّ بـ«يستقبل بريداً».`:`In your current scan ${st.mail} lookalikes accept mail (have MX). That is the email-impersonation danger: they can receive misaddressed mail or send under a name resembling your brand. Filter results by “Accepts mail”.`;
+  if(has("خصوصية المشروع","بياناتي هنا","privacy of this","my data here","بياناتي في هذا المشروع"))return t("privacy");
+  return null;
+}
+async function sabAsk(q){
+  q=String(q||"").trim();if(!q)return;
+  sabAdd(q,"me");$("#sabInput").value="";
+  const local=sabLocal(q);
+  if(local!==null){sabAdd(local,"bot");return;} // local project/data answers never leave the device
+  const thinking=sabAdd(t("sabThink"),"bot");thinking.innerHTML=`${esc(t("sabThink"))} <span class="typing"><i></i><i></i><i></i></span>`;
+  try{
+    const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:q,project:"domain-impersonation-radar",lang,history:sabHistory.slice(-10)}),signal:AbortSignal.timeout?AbortSignal.timeout(25000):undefined});
+    const data=await res.json().catch(()=>({}));
+    thinking.remove();
+    if(res.ok&&data.reply){sabAdd(data.reply,"bot");sabHistory.push({role:"user",content:q},{role:"assistant",content:data.reply});while(sabHistory.length>20)sabHistory.shift();}
+    else sabAdd(data.error||t("sabFail"),"bot");
+  }catch(e){thinking.remove();sabAdd(t("sabFail"),"bot");}
+}
+$("#sabForm").onsubmit=e=>{e.preventDefault();sabAsk($("#sabInput").value);};
+$("#sabBtn").onclick=()=>{
+  const p=$("#sabPanel"),open=p.classList.toggle("open");
+  $("#sabBtn").setAttribute("aria-expanded",open?"true":"false");
+  if(open&&!$("#sabMsgs").children.length)sabAdd(t("sabHello"),"bot");
+  if(open)$("#sabInput").focus();
+};
+function closeSab(){const p=$("#sabPanel");if(!p.classList.contains("open"))return;p.classList.remove("open");$("#sabBtn").setAttribute("aria-expanded","false");$("#sabBtn").focus();}
+$("#sabClose").onclick=closeSab;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSab();});
+const pupils=$$("#sabBtn .pupil");let eyeQueued=false,lastPointer=null;
+function moveEyes(e){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  lastPointer={x:e.clientX,y:e.clientY};
+  if(eyeQueued)return;eyeQueued=true;
+  requestAnimationFrame(()=>{
+    eyeQueued=false;if(!lastPointer)return;
+    const b=$("#sabBtn").getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
+    const dx=lastPointer.x-cx,dy=lastPointer.y-cy,d=Math.hypot(dx,dy)||1;
+    const mx=Math.max(-3.5,Math.min(3.5,dx/d*3.5)),my=Math.max(-3,Math.min(3,dy/d*3));
+    pupils.forEach(p=>p.style.transform=`translate(${mx}px,${my}px)`);
+  });
+}
+document.addEventListener("pointermove",moveEyes,{passive:true});
+document.addEventListener("pointerdown",moveEyes,{passive:true});
+applyLang();
+</script>
+</body>
+</html>
