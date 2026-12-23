@@ -1,6 +1,6 @@
 # رادار انتحال النطاقات والعلامات | Domain Impersonation Radar
 
-**المبرمج مرتضى / Programmer Mortada** — أمن سيبراني دفاعي · حماية علامات / Defensive Cybersecurity · Brand Protection
+**المطور مرتضى / Developer Mortada** — أمن سيبراني دفاعي · حماية علامات / Defensive Cybersecurity · Brand Protection
 
 🔗 **المعاينة الحية / Live preview:** https://murtaza-omr.github.io/domain-impersonation-radar/
 
@@ -50,4 +50,4 @@ A fully real in-browser brand-protection tool, of the anti-impersonation / anti-
 
 ---
 
-**المبرمج مرتضى / Programmer Mortada** · أمن سيبراني دفاعي — حماية ورصد وتحليل فقط، لا اختراق ولا أدوات هجومية / Defensive security only — protection, monitoring and analysis, no hacking or offensive tooling.
+**المطور مرتضى / Developer Mortada** · أمن سيبراني دفاعي — حماية ورصد وتحليل فقط، لا اختراق ولا أدوات هجومية / Defensive security only — protection, monitoring and analysis, no hacking or offensive tooling.
